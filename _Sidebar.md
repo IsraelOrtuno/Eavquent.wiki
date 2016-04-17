@@ -1,6 +1,6 @@
 - [Introduction](introduction)
   - [Basics](introduction#basics)
-  - [Class Description and Workflow](classes)
+  - [Classes & Workflow](classes)
   - [The performance loss](introduction#performance)
   - [The gained flexibility](introduction#flexibility)
 - [Install](install)
