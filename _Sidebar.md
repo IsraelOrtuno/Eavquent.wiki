@@ -14,5 +14,5 @@
       - [Register value types](laravel#creating-value-types)
       - [Multiple values](laravel#allowing-multiple-values)
     - [Eager loading](laravel#eager-loading)
-      - [Lazy eager loading](laravel#lazy-eager-loading)
+      - [Lazy Loading](laravel#lazy-eager-loading)
   - [Autoloading with $with](laravel#autoloading)
