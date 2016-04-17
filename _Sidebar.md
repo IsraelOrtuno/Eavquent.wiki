@@ -11,7 +11,7 @@
   - [Querying models](laravel#querying-models)
   - [Attributes](laravel#attributes)
     - [Register attributes](laravel#registering-attributes)
-      - [Register value types](laravel#creating-value-types)
+      - [Value types](laravel#creating-value-types)
       - [Multiple values](laravel#allowing-multiple-values)
     - [Eager loading](laravel#eager-loading)
       - [Lazy Loading](laravel#lazy-eager-loading)
