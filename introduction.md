@@ -1,8 +1,9 @@
 <a name="introduction"></a>
 ## Introduction
+Eavquent was intended to work as invisible as possible. It was supposed to have the less impact as possible into an Eloquent model in terms of usability. Is for this reason it was developed as a trait and the unique set up required to provide EAV functionality to an Eloquent model is to `use` that trait.
 
 <a name="basics"></a>
-### Basics
+## Basics
 
 #### Entity
 
@@ -25,7 +26,7 @@ In Eavquent implementation, a Value instance will represent the content of an at
 Values are stored in different tables based on their data type. String values will be stored in a table called (by default) `eav_values_varchar` when integer values would use `eav_values_integer` instead. Both tables columns are identical except the data type of the `content` column which is adapted to the data type they store.
 
 <a name="performance"></a>
-### The performance loss
+## The performance loss
 
 EAV modeling is known for its lack of performance. It is also known for its complexity in terms of querying data if compared with the cost of querying any other horizontal structure. This paradigm has been tagged as anti-pattern in many articles and there is a lot of polemic about whether it should be used.
 
@@ -39,7 +40,7 @@ select * from `eav_values_varchar` where `attribute_id` = '3' and `eav_values_va
 select * from `eav_values_varchar` where `attribute_id` = '4' and `eav_values_varchar`.`entity_id` in ('1', '2', '3', '4', '5') and `eav_values_varchar`.`entity_type` = 'App\Company'
 ```
 
-### The gained flexibility
+## The gained flexibility
 
 However, despite the performance issues, EAV provides a very high flexibility. It let us have dynamic attributes that can be added / removed at any time without afecting database structure. It also helps when working with columns that will mainly store `NULL` values.
 
