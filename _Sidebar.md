@@ -1,5 +1,6 @@
 - [Introduction](introduction)
   - [Basics](introduction#basics)
+  - Class Description and Workflow (classes)
   - [The performance loss](introduction#performance)
   - [The gained flexibility](introduction#flexibility)
 - [Install](install)
@@ -10,7 +11,6 @@
   - [Attributes](laravel#attributes)
   - [Registering an attribute](laravel#registering-attribute)
   - [Allowing multiple values](laravel#attribute-collections)
-
   - [Getting/setting values](laravel#getting-setting-values)
     - [Saving values](laravel#saving-values)
     - [Accesing to relationships](laravel#underlaying-relations)
