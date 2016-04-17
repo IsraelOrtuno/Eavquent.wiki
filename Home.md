@@ -9,4 +9,4 @@ This package will help you to provide an EAV structure and functionality to your
 
 The Sidebar holds a page structure for your convenience.
 
-TODO: Add link to Trello
+[Trello Board](https://trello.com/b/ViyrTCs7)
