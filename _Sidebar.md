@@ -7,7 +7,7 @@
   - [Framework Agnositc](install#framework-agnostic)
 - [Classes & Workflow](classes)
 - [Laravel](laravel)
-  - [Configuring the Eloquent model](laravel#configuring-eloquent)
+  - [Configuring model](laravel#configuring-eloquent)
   - [Querying models](laravel#querying-models)
   - [Attributes](laravel#attributes)
     - [Register attributes](laravel#registering-attributes)
