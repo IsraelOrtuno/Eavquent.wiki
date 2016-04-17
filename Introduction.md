@@ -1,5 +1,4 @@
 <a name="introduction"></a>
-## Introduction
 Eavquent was intended to work as invisible as possible. It was supposed to have the less impact as possible into an Eloquent model in terms of usability. Is for this reason it was developed as a trait and the unique set up required to provide EAV functionality to an Eloquent model is to `use` that trait.
 
 <a name="basics"></a>
