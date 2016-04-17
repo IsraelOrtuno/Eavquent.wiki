@@ -8,9 +8,9 @@ Eavquent - EAV modeling for Eloquent
 This package will help you to provide an EAV structure and functionality to your Eloquent models.
 
 - [Introduction](introduction)
-  - [Basics](basics)
-  - [The performance loss](performance)
-  - [The gained flexibility](flexibility)
+  - [Basics](introduction#basics)
+  - [The performance loss](introduction#performance)
+  - [The gained flexibility](introduction#flexibility)
 - [Install](install)
   - [Laravel set up](laravel-setup)
   - [Framework agnositc set up](framework-agnostic)
