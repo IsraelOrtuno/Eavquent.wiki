@@ -5,7 +5,7 @@
   - [The gained flexibility](introduction#flexibility)
 - [Install](install)
   - [Laravel set up](install#laravel-setup)
-  - [Framework agnositc set up](install#framework-agnostic)
+  - [Framework Agnositc](install#framework-agnostic)
 - [Laravel](laravel)
   - [Configuring the Eloquent model](laravel#configuring-eloquent)
   - [Attributes](laravel#attributes)
@@ -18,6 +18,5 @@
   - [Querying models](laravel#querying-models)
   - [Eager loading](laravel#eager-loading)
   - [Events](laravel#events)
-
 - [Values](values)
   - [Creating your own value types](laravel#creating-value-types)
