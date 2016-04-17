@@ -1,123 +1,50 @@
-### Introduction
+<a name="introduction"></a>
+## Introduction
 
-Eavquent was intended to work as invisible as possible. It was supposed to have the less impact as possible into an Eloquent model in terms of usability. Is for this reason it was developed as a trait and the unique set up required to provide EAV functionality to an Eloquent model is to `use` that trait.
+<a name="basics"></a>
+### Basics
 
-### Classes
+#### Entity
 
-Here I will explain some of the classes which name may sound not really obvious (will omit things like `Cache` or `Repository`).
+An entity represents a real element which needs to extend its attributes dynamically. Example: elemenents such as `Product`, `Customer` or `Sale` are likely to be entities.
 
-#### Devio/Eavquent/Interactor
+In this case an entity will be represented by an Eloquent model.
 
-I wanted to keep the trait as light and clean as possible and also make this as testable as possible. Is for this reason `Interactor` class has got the responsability of handling the interactions within the model. This class performs the `set` and `get` operations of the EAV attributes. When trying to access to a model attribute, if it corresponds to an EAV attribute, this class contains the logic for providing its value, create a new value instance, update collections or any other set/get interaction.
+#### Attribute
 
-When reading values there are not too much things to check, if the value exists, we'll just format and provide it, otherwise we'll return `null` or empty collections.
+The attribute act as the "column" we would like to add to an entity. An attribute gets a name such as `price`, `city` or `colors` to get identified and will be linked to an entity object. It will also play very closely with a data type instance which will cast or format its value when writing or reading from database.
 
-When setting values it gets a little bit more compled. We have 3 things to consider at the moment when setting values:
+This element will also be responsible of defining some default behaviour like data validation or default values.
 
-1. Setting a single value which does not exist in database so we have to create the new model instance and relate to attribute and entity.
-2. Update the content for an existing single value model (database row).
-3. Replace an existing (or empty) collection of values with a new one so we have to trash the previous stored values (delete from database).
+#### Value
 
-#### Devio/Eavquent/Value/Collection
+This parameter is responsible of storing data values related to a certain attribute and to a particular entity instance (row). 
 
-Eavquent let the user register multivalued attributes. In order to make playing with collections easier, I have included a new collection type which just extends `Illuminate\Database\Eloquent\Collection` and provide some extra functionality. This class let us add and remove (remove yet to implement) values from the attribute. What it basically does is to let the user play with a collection class without having to worry about creating `Value` model instances. A bit of code will help here:
+In Eavquent implementation, a Value instance will represent the content of an attribute related to a particular entity instance. It will contain the real value of the `price` attribute we have registered for a `product[id=1]` entity.
 
-```php
-// This is how it works
-$entity->cities->add('Barcelona');
+Values are stored in different tables based on their data type. String values will be stored in a table called (by default) `eav_values_varchar` when integer values would use `eav_values_integer` instead. Both tables columns are identical except the data type of the `content` column which is adapted to the data type they store.
 
-// And this is what you would have to do without this collection:
-$value = new Varchar(['content' => 'Barcelona', 'attribute_id' => 1, 'entity_type' => 'App\Company', 'entity_id' => 1]);
-$entity->cities->push($value);
+<a name="performance"></a>
+### The performance loss
 
-// You could also pass an array
-$entity->cities->add(['Barcelona', 'Paris']);
-```
+EAV modeling is known for its lack of performance. It is also known for its complexity in terms of querying data if compared with the cost of querying any other horizontal structure. This paradigm has been tagged as anti-pattern in many articles and there is a lot of polemic about whether it should be used.
 
-Collections may get improved and add more features but enough for the moment. Value base model replaces the Eloquent method `newCollection` method in order to return this type of collections when playing with multivalued attributes.
-
-#### Devio/Eavquent/Attribute/Manager
-
-This class is responsible for fetching the attributes from database and cache them. Attribute details are cached as they are unlikely to change once the user has performed its set-up. This class will provide a list of the registered attributes as well as the attributes related to a given entity. It works like this:
+Since we are storing our entity, attribute and value in different tables, it's required to perform multiple queries to perform any operation. This means if we have 4 attributes registered for an entity, the package will perform at least 5 queries:
 
 ```php
-// Fetch all the attributes registered
-$attributes = $manager->get();
-// Fetch all the attributes registered for a given entity
-$attributes = $manager->get(App\Product::class);
-// Refresh the cache
-$manager->refresh();
+select * from `companies`
+select * from `eav_values_varchar` where `attribute_id` = '1' and `eav_values_varchar`.`entity_id` in ('1', '2', '3', '4', '5') and `eav_values_varchar`.`entity_type` = 'App\Company'
+select * from `eav_values_varchar` where `attribute_id` = '2' and `eav_values_varchar`.`entity_id` in ('1', '2', '3', '4', '5') and `eav_values_varchar`.`entity_type` = 'App\Company'
+select * from `eav_values_varchar` where `attribute_id` = '3' and `eav_values_varchar`.`entity_id` in ('1', '2', '3', '4', '5') and `eav_values_varchar`.`entity_type` = 'App\Company'
+select * from `eav_values_varchar` where `attribute_id` = '4' and `eav_values_varchar`.`entity_id` in ('1', '2', '3', '4', '5') and `eav_values_varchar`.`entity_type` = 'App\Company'
 ```
 
-#### Devio\Eavquent\Value\Builder
+### The gained flexibility
 
-This is a very simple class. It just creates a `ValueType` model instance based on the attribute the value will be linked to. Some code will make this very easy:
+However, despite the performance issues, EAV provides a very high flexibility. It let us have dynamic attributes that can be added / removed at any time without afecting database structure. It also helps when working with columns that will mainly store `NULL` values.
 
-```php
-$builder = new Builder;
-$product = Product::find(1);
-$attribute = Attribute(['code' => 'size', 'model' => 'Devio\Eavquent\Value\Data\Varchar', ...]);
+Considering the user accepts the lack of performance EAV comes with, the package has been developed with flexibility in mind so at least the user can fight that performance issue. Performance could be improved by loading all the entity related values in a single query and letting a bit of PHP logic organize them into relationships but decided not to, in favour of making database querying more flexible. 
 
-$builder->build($product, $attribute, 'Large');
+As explained below, this package loads the entity values as if they were custom Eloquent relationships. Is for this reason we can easily query through them as if they were a regular Eloquent relation.
 
-// Behind the scenes this will create an instance of the `Varchar` class and link its attributes to the given entity and attribute instance so will provide something like:
-// Varchar(['content' => 'Large', 'attribute_id' => $attribute->id, 'entity_id' => $product->id, 'entity_type' => 'App\Product'])
-```
-
-This will provide a model ready to be saved just callig its `save` method which will be triggered when saving the main entity.
-
-#### Devio\Eavquent\Value\Trash
-
-When entity values are replaced, set to null or just removed from collections, we have to perform a `DELETE` query to our database to really remove those value rows. The `Trash` class is responsible of storing all those values that have to be deleted when the entity gets saved. It store values like:
-
-```php
-echo $company->cities;
-// ['Paris', 'Berlin']
-$company->cities = ['Milan', 'New York'];
-// Paris and Berlin value models are in the trash queue now (only because they really exist in database)
-$company->cities = ['Tokio', 'London'];
-// Milan and New York are no queued for deletion as they were never saved so do not really exist in database
-```
-
-#### Devio\Eavquent\RelationBuilder
-
-This class creates the Eloquent relations to the attribute values based on their type. If they are multivlaued, it will provide a `hasMany` relation, otherwise just a `hasOne`. This class creates closures that return this kind of relathions and may be called straight from the entity model. These closures are stored in `$attributeRelations` property in the Eavquent trait.
-
-#### Devio\Eavquent\Eavquent
-
-This class is the most important and let the other classes play together. The first thing it does then it's added to a model is to bootstrap itself (Eloquent feature):
-
-https://github.com/IsraelOrtuno/Eavquent/blob/master/src/Eavquent.php#L59-L70
-
-Nothing very special here, just setting the event listeners for saving, add the global scope and fetch the attributes related to this entity.
-
-The next method is more important and is triggered when the model really exists. This method boots the model instance:
-
-https://github.com/IsraelOrtuno/Eavquent/blob/master/src/Eavquent.php#L75-L84
-
-It calls the `RelationBuilder` class which adds the relation methods to the `$attributeRelations` array. These relations may be called as usual as we are overriding the magic method `__call` looking for these calls https://github.com/IsraelOrtuno/Eavquent/blob/master/src/Eavquent.php#L424-L426 so we can do:
-
-```php
-$entity->cities();
-```
-
-This will provide a `HasMany` relation object.
-
-Most of the methods of this trait are simply getters or readers. Just a few Eloquent methods have been overwriten:
-
-```
-// In order to include attributes as relations when converting to array/json
-relationsToArray();
-
-// In order to make sure any new instance is booted
-newInstance()
-
-// Value collections need to know what entity and attribute they are playing with.
-// This method makes sure when setting a new collection relation they are just linked.
-setRelation()
-
-// This overwriten method includes just a copule of lines which lets Eloquent
-// use our attribute relations as part of the model. https://github.com/IsraelOrtuno/Eavquent/blob/master/src/Eavquent.php#L182-L184
-// By the way, the rest of the lines will be deleted as Taylor merged my PR for 5.1 and 5.2 and makes them useless
-getRelationValue()
-```
+Loading values as relationships will let us load only those values we may require for a certain situation, leaving some others just unloaded. It will also let us make use of the powerful Eloquent tools for querying relations so we could easily filter the entities we are fetching from database based on conditions we will directly apply to the values content.
